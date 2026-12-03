@@ -1,0 +1,19 @@
+# Local Postgres with pgvector. Production uses Supabase (pgvector is available there).
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: solesupport
+      POSTGRES_PASSWORD: solesupport
+      POSTGRES_DB: solesupport
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solesupport"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db-data:

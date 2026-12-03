@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf9f7;
+  --surface: #ffffff;
+  --subtle: #f1efeb;
+  --line: #e2dfd8;
+  --ink: #1f1e1c;
+  --muted: #6b6862;
+  --accent: #2f5d50;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141413;
+    --surface: #1c1c1a;
+    --subtle: #262624;
+    --line: #34332f;
+    --ink: #f2f0ec;
+    --muted: #a19e97;
+    --accent: #6fb39c;
+    --danger: #f97066;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* LiveKit BarVisualizer renders <span class="lk-audio-bar"> children with a height style. */
+.voice-bars .lk-audio-bar {
+  width: 8px;
+  min-height: 8px;
+  border-radius: 9999px;
+  background: var(--line);
+  transition: background-color 150ms;
+}
+.voice-bars .lk-audio-bar[data-lk-highlighted="true"] {
+  background: var(--accent);
+}
