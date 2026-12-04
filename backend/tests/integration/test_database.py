@@ -24,6 +24,13 @@ async def test_migrations_install_pgvector_and_are_idempotent():
 
 
 async def test_readyz_ready_with_database(make_client):
-    r = make_client(database_url=DSN, voice_enabled=False).get("/readyz")
+    r = make_client(
+        database_url=DSN,
+        voice_enabled=False,
+        embedding_provider="hashing",
+        admin_token="t",
+        llm_primary_model="m",
+        anthropic_api_key="k",
+    ).get("/readyz")
     assert r.status_code == 200, r.text
     assert r.json()["checks"]["database"]["pgvector_installed"] is True

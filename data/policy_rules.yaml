@@ -1,0 +1,52 @@
+# Canonical, executable policy constants for SoleStreet (fictional retailer).
+# Single source of truth: business rules read these values at runtime and the Markdown
+# knowledge base is rendered from them (scripts/generate_policies.py). Edit here, then
+# regenerate the policies and re-run ingestion.
+policy_version: '1.0'
+effective_from: '2026-01-01'
+store_timezone: America/New_York
+currency: USD
+membership:
+  standard:
+    monthly_fee_cents: 0
+    return_days: 30
+    return_fee_cents: 799
+    exchange_fee_cents: 0
+    refund_business_days: [7, 10]
+    warranty_days: 90
+    requires_active_contract: false
+    shipping_business_days: [5, 7]
+    express_fee_cents: 1499
+    priority_support: false
+  gold:
+    monthly_fee_cents: 999
+    return_days: 60
+    return_fee_cents: 0
+    exchange_fee_cents: 0
+    refund_business_days: [5, 10]
+    warranty_days: 180
+    requires_active_contract: true
+    shipping_business_days: [3, 5]
+    express_fee_cents: 799
+    priority_support: true
+  elite:
+    monthly_fee_cents: 1999
+    return_days: 90
+    return_fee_cents: 0
+    exchange_fee_cents: 0
+    refund_business_days: [3, 5]
+    warranty_days: 365
+    requires_active_contract: true
+    shipping_business_days: [2, 3]
+    express_fee_cents: 0
+    priority_support: true
+returns:
+  require_delivered: true
+  window_inclusive: true
+  final_sale_allowed: false
+  customized_allowed: false
+  require_condition_attestation: true
+  outbound_shipping_refundable: false
+  refund_after_inspection: true
+  max_quantity_per_action: 1
+confirmation_ttl_seconds: 600

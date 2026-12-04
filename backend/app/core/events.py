@@ -28,6 +28,7 @@ EventType = Literal[
     "retrieval.completed",
     "grounding.completed",
     "response.delta",
+    "response.reset",
     "response.completed",
     "action.pending",
     "action.committed",

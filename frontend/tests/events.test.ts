@@ -61,4 +61,19 @@ describe("voiceReducer", () => {
     );
     expect(v.lines.map((l) => l.text)).toEqual(["Hi", "New answer."]);
   });
+
+  it("replaces the full reply line with only the heard text on barge-in", () => {
+    const v = run(
+      ev("response.completed", { text: "You're eligible. Expected refund $129.00. Shall I start it?" }, "g7"),
+      ev("voice.interrupted", { delivered_text: "You're eligible." }, "g7"),
+    );
+    expect(v.lines).toHaveLength(1);
+    expect(v.lines[0]).toMatchObject({ text: "You're eligible.", status: "interrupted" });
+  });
+
+  it("does not confuse a room event and a turn event with the same seq", () => {
+    const a = { ...ev("transcript.final", { text: "hi" }), seq: 1, turn_id: null };
+    const b = { ...ev("response.completed", { text: "Hello" }, "g8"), seq: 1, turn_id: "t1" };
+    expect(run(a, b).lines).toHaveLength(2);
+  });
 });

@@ -1,0 +1,1160 @@
+{
+  "run_at": "2026-12-03T204340Z",
+  "dataset_hash": "c61e02ddeba8edfd",
+  "case_count": 26,
+  "embedding_model": "text-embedding-3-small",
+  "index": {
+    "embedding_model": "text-embedding-3-small",
+    "document_count": 25,
+    "chunk_count": 82
+  },
+  "results": {
+    "dense": {
+      "all": {
+        "n": 26,
+        "hit_at_5": 0.962,
+        "recall_at_5": 0.923,
+        "mrr": 0.83,
+        "access_leaks": 0,
+        "misses": [
+          "rag-009"
+        ]
+      },
+      "dev": {
+        "n": 12,
+        "hit_at_5": 0.917,
+        "recall_at_5": 0.833,
+        "mrr": 0.771,
+        "access_leaks": 0,
+        "misses": [
+          "rag-009"
+        ]
+      },
+      "heldout": {
+        "n": 14,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.881,
+        "access_leaks": 0,
+        "misses": []
+      },
+      "cases": [
+        {
+          "id": "rag-001",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-002",
+            "MEM-002",
+            "REF-003"
+          ]
+        },
+        {
+          "id": "rag-002",
+          "split": "dev",
+          "hit": true,
+          "recall": 0.5,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-001",
+            "WAR-001"
+          ]
+        },
+        {
+          "id": "rag-003",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "RET-001",
+            "EXC-001",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-004",
+          "split": "dev",
+          "hit": true,
+          "recall": 0.5,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-005",
+            "MEM-004",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-005",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-001",
+            "REF-001",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-006",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-001",
+            "REF-003",
+            "REF-001"
+          ]
+        },
+        {
+          "id": "rag-007",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-002",
+            "MEM-003",
+            "RET-003",
+            "REF-003"
+          ]
+        },
+        {
+          "id": "rag-008",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-004",
+            "REF-004",
+            "SHP-003"
+          ]
+        },
+        {
+          "id": "rag-009",
+          "split": "dev",
+          "hit": false,
+          "recall": 0.0,
+          "rr": 0.25,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-001",
+            "RET-006"
+          ]
+        },
+        {
+          "id": "rag-010",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-002",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-011",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "EXC-001",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-012",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-006",
+            "WAR-001",
+            "RET-002",
+            "RET-004"
+          ]
+        },
+        {
+          "id": "rag-013",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-003",
+            "MEM-003"
+          ]
+        },
+        {
+          "id": "rag-014",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-001",
+            "RET-004",
+            "RET-006"
+          ]
+        },
+        {
+          "id": "rag-015",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-004",
+            "REF-004",
+            "REF-003",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-016",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-001",
+            "SUP-003"
+          ]
+        },
+        {
+          "id": "rag-017",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "REF-001",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-018",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-003",
+            "SHP-001",
+            "SHP-004"
+          ]
+        },
+        {
+          "id": "rag-019",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-005",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-020",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-006",
+            "SUP-002",
+            "MEM-005",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-021",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-001",
+            "SHP-002"
+          ]
+        },
+        {
+          "id": "rag-022",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-006",
+            "RET-004",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-023",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-002",
+            "SUP-004",
+            "SHP-004",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-024",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "SHP-002",
+            "MEM-000",
+            "MEM-005",
+            "MEM-006"
+          ]
+        },
+        {
+          "id": "rag-025",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-003",
+            "SUP-001",
+            "SHP-004"
+          ]
+        },
+        {
+          "id": "rag-026",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-001",
+            "RET-005",
+            "RET-006"
+          ]
+        }
+      ]
+    },
+    "lexical": {
+      "all": {
+        "n": 26,
+        "hit_at_5": 0.923,
+        "recall_at_5": 0.885,
+        "mrr": 0.717,
+        "access_leaks": 0,
+        "misses": [
+          "rag-009",
+          "rag-016"
+        ]
+      },
+      "dev": {
+        "n": 12,
+        "hit_at_5": 0.917,
+        "recall_at_5": 0.833,
+        "mrr": 0.624,
+        "access_leaks": 0,
+        "misses": [
+          "rag-009"
+        ]
+      },
+      "heldout": {
+        "n": 14,
+        "hit_at_5": 0.929,
+        "recall_at_5": 0.929,
+        "mrr": 0.798,
+        "access_leaks": 0,
+        "misses": [
+          "rag-016"
+        ]
+      },
+      "cases": [
+        {
+          "id": "rag-001",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.2,
+          "leaks": [],
+          "top_docs": [
+            "MEM-002",
+            "REF-001",
+            "SHP-001",
+            "WAR-001",
+            "RET-002"
+          ]
+        },
+        {
+          "id": "rag-002",
+          "split": "dev",
+          "hit": true,
+          "recall": 0.5,
+          "rr": 0.25,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "REF-001",
+            "REF-003",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-003",
+          "split": "dev",
+          "hit": true,
+          "recall": 0.5,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "MEM-000",
+            "REF-003",
+            "RET-004",
+            "MEM-005",
+            "REF-001"
+          ]
+        },
+        {
+          "id": "rag-004",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "MEM-000",
+            "RET-001",
+            "MEM-005",
+            "REF-003",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-005",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-001",
+            "REF-004",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-006",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "RET-001",
+            "REF-001",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-007",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "SHP-002",
+            "MEM-003",
+            "MEM-000",
+            "REF-001"
+          ]
+        },
+        {
+          "id": "rag-008",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-004",
+            "SHP-003",
+            "REF-003"
+          ]
+        },
+        {
+          "id": "rag-009",
+          "split": "dev",
+          "hit": false,
+          "recall": 0.0,
+          "rr": 0.2,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "REF-001",
+            "REF-003",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-010",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-002",
+            "RET-002",
+            "MEM-000",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-011",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "EXC-001",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-012",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "leaks": [],
+          "top_docs": [
+            "MEM-000",
+            "MEM-002",
+            "WAR-001"
+          ]
+        },
+        {
+          "id": "rag-013",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "MEM-003",
+            "RET-003",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-014",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "leaks": [],
+          "top_docs": [
+            "REF-001",
+            "REF-003",
+            "RET-004",
+            "RET-005",
+            "SUP-003"
+          ]
+        },
+        {
+          "id": "rag-015",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-004",
+            "MEM-004",
+            "MEM-006"
+          ]
+        },
+        {
+          "id": "rag-016",
+          "split": "heldout",
+          "hit": false,
+          "recall": 0.0,
+          "rr": 0.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-003",
+            "MEM-004",
+            "REF-003",
+            "RET-001",
+            "RET-004"
+          ]
+        },
+        {
+          "id": "rag-017",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "REF-001",
+            "RET-001",
+            "RET-004"
+          ]
+        },
+        {
+          "id": "rag-018",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-003",
+            "MEM-000",
+            "SHP-001",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-019",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-004",
+            "MEM-005",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-020",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-006",
+            "REF-001",
+            "SHP-001",
+            "SHP-002"
+          ]
+        },
+        {
+          "id": "rag-021",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "MEM-000",
+            "SHP-001",
+            "MEM-002",
+            "SHP-002"
+          ]
+        },
+        {
+          "id": "rag-022",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-006",
+            "RET-004",
+            "REF-001",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-023",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-002"
+          ]
+        },
+        {
+          "id": "rag-024",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-000",
+            "SHP-002",
+            "MEM-004",
+            "MEM-005"
+          ]
+        },
+        {
+          "id": "rag-025",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-003",
+            "SUP-004",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-026",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-005",
+            "RET-004",
+            "MEM-005",
+            "REF-001",
+            "REF-003"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "all": {
+        "n": 26,
+        "hit_at_5": 1.0,
+        "recall_at_5": 0.981,
+        "mrr": 0.83,
+        "access_leaks": 0,
+        "misses": []
+      },
+      "dev": {
+        "n": 12,
+        "hit_at_5": 1.0,
+        "recall_at_5": 0.958,
+        "mrr": 0.819,
+        "access_leaks": 0,
+        "misses": []
+      },
+      "heldout": {
+        "n": 14,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 0.839,
+        "access_leaks": 0,
+        "misses": []
+      },
+      "cases": [
+        {
+          "id": "rag-001",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "MEM-002",
+            "RET-002",
+            "REF-001",
+            "WAR-001",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-002",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-001",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-003",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "MEM-000",
+            "RET-001",
+            "RET-004",
+            "EXC-001"
+          ]
+        },
+        {
+          "id": "rag-004",
+          "split": "dev",
+          "hit": true,
+          "recall": 0.5,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-005",
+            "MEM-000",
+            "MEM-004",
+            "REF-003"
+          ]
+        },
+        {
+          "id": "rag-005",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-001",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-006",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-001",
+            "REF-003",
+            "REF-001"
+          ]
+        },
+        {
+          "id": "rag-007",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-002",
+            "MEM-003",
+            "REF-003",
+            "RET-003",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-008",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-004",
+            "SHP-003",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-009",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-001",
+            "RET-005"
+          ]
+        },
+        {
+          "id": "rag-010",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-002",
+            "RET-002",
+            "MEM-000",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-011",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "EXC-001",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-012",
+          "split": "dev",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "WAR-001",
+            "MEM-000",
+            "RET-006",
+            "MEM-002"
+          ]
+        },
+        {
+          "id": "rag-013",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "MEM-003",
+            "RET-003",
+            "MEM-005"
+          ]
+        },
+        {
+          "id": "rag-014",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.25,
+          "leaks": [],
+          "top_docs": [
+            "REF-001",
+            "RET-001",
+            "REF-003",
+            "RET-004"
+          ]
+        },
+        {
+          "id": "rag-015",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-004",
+            "MEM-004",
+            "MEM-006",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-016",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "SUP-003",
+            "SUP-001",
+            "MEM-004",
+            "REF-003"
+          ]
+        },
+        {
+          "id": "rag-017",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "REF-003",
+            "REF-001"
+          ]
+        },
+        {
+          "id": "rag-018",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-003",
+            "SHP-001",
+            "SHP-004",
+            "MEM-000"
+          ]
+        },
+        {
+          "id": "rag-019",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-005",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-020",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-006",
+            "SUP-002",
+            "SHP-001",
+            "SHP-002"
+          ]
+        },
+        {
+          "id": "rag-021",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SHP-001",
+            "MEM-000",
+            "SHP-002"
+          ]
+        },
+        {
+          "id": "rag-022",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "RET-006",
+            "RET-004",
+            "RET-001"
+          ]
+        },
+        {
+          "id": "rag-023",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-002",
+            "SUP-004",
+            "SHP-004",
+            "REF-004"
+          ]
+        },
+        {
+          "id": "rag-024",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "MEM-000",
+            "SHP-002",
+            "MEM-005",
+            "MEM-004"
+          ]
+        },
+        {
+          "id": "rag-025",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 1.0,
+          "leaks": [],
+          "top_docs": [
+            "SUP-003",
+            "SUP-004",
+            "RET-004",
+            "SUP-001"
+          ]
+        },
+        {
+          "id": "rag-026",
+          "split": "heldout",
+          "hit": true,
+          "recall": 1.0,
+          "rr": 0.5,
+          "leaks": [],
+          "top_docs": [
+            "RET-004",
+            "RET-005",
+            "RET-001",
+            "EXC-001"
+          ]
+        }
+      ]
+    }
+  }
+}

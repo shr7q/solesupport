@@ -18,6 +18,7 @@ import {
   parseEnvelope,
   VOICE_EVENTS_TOPIC,
   voiceReducer,
+  type EventEnvelope,
   type VoiceState,
   type VoiceView,
 } from "@/lib/events";
@@ -35,8 +36,15 @@ const STATE_LABEL: Record<VoiceState, string> = {
   error: "Error",
 };
 
-export function VoicePanel() {
-  const voice = useVoiceSession();
+export function VoicePanel({
+  sessionToken,
+  onEvent,
+}: {
+  sessionToken: string | null;
+  /** Coordinator events (with a turn id) also feed the chat transcript and inspector. */
+  onEvent?: (ev: EventEnvelope) => void;
+}) {
+  const voice = useVoiceSession(sessionToken);
   const [consented, setConsented] = useState(false);
   const [view, dispatch] = useReducer(voiceReducer, initialVoiceView);
 
@@ -56,7 +64,9 @@ export function VoicePanel() {
       <header className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">Voice</h2>
-          <p className="text-sm text-muted">Talk to SoleStreet support. You can interrupt any time.</p>
+          <p className="text-sm text-muted">
+            Talk to SoleStreet support. You can interrupt any time. Same session as the chat.
+          </p>
         </div>
         <StatusPill state={active ? view.state : voice.phase === "requesting" ? "connecting" : "off"} />
       </header>
@@ -82,7 +92,7 @@ export function VoicePanel() {
           <button
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
             onClick={begin}
-            disabled={voice.phase === "requesting"}
+            disabled={voice.phase === "requesting" || !sessionToken}
           >
             {voice.phase === "requesting" ? "Starting…" : "Start voice"}
           </button>
@@ -108,7 +118,7 @@ export function VoicePanel() {
           }
         >
           <RoomAudioRenderer />
-          <ActiveVoice view={view} dispatch={dispatch} onStop={voice.stop} />
+          <ActiveVoice view={view} dispatch={dispatch} onStop={voice.stop} onEvent={onEvent} />
         </LiveKitRoom>
       )}
 
@@ -121,10 +131,12 @@ function ActiveVoice({
   view,
   dispatch,
   onStop,
+  onEvent,
 }: {
   view: VoiceView;
   dispatch: React.Dispatch<Parameters<typeof voiceReducer>[1]>;
   onStop: (reason?: string) => void;
+  onEvent?: (ev: EventEnvelope) => void;
 }) {
   const { agent, state: agentState, audioTrack } = useVoiceAssistant();
   const { microphoneTrack } = useLocalParticipant();
@@ -132,7 +144,9 @@ function ActiveVoice({
 
   useDataChannel(VOICE_EVENTS_TOPIC, (msg) => {
     const ev = parseEnvelope(msg.payload);
-    if (ev) dispatch({ kind: "event", event: ev });
+    if (!ev) return;
+    dispatch({ kind: "event", event: ev });
+    if (ev.turn_id) onEvent?.(ev);
   });
 
   // Worker dispatch timeout (spec 11.5): fall back to chat if no agent joins (or it leaves).

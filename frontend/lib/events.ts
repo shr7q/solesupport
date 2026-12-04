@@ -79,7 +79,7 @@ export function voiceReducer(view: VoiceView, action: VoiceAction): VoiceView {
   if (action.kind === "local_state") return { ...view, state: action.state };
 
   const ev = action.event;
-  const dedupeKey = `${ev.turn_id ?? "room"}:${ev.seq}`;
+  const dedupeKey = `${ev.turn_id ?? "room"}:${ev.seq}:${ev.type}`;
   if (view.seen.includes(dedupeKey)) return view;
   const seen = [...view.seen, dedupeKey].slice(-MAX_SEEN);
   const gen = ev.generation_id ?? null;
@@ -123,6 +123,8 @@ export function voiceReducer(view: VoiceView, action: VoiceAction): VoiceView {
     case "voice.interrupted": {
       const delivered = str(p.delivered_text).trim();
       const ms = typeof p.speech_to_stop_ms === "number" ? p.speech_to_stop_ms : null;
+      // The full reply line (sent before playback) is replaced by only what was heard.
+      const kept = gen ? view.lines.filter((l) => !(l.speaker === "assistant" && l.generationId === gen)) : view.lines;
       return {
         ...view,
         seen,
@@ -134,7 +136,7 @@ export function voiceReducer(view: VoiceView, action: VoiceAction): VoiceView {
         lastInterruptMs: ms,
         lines: delivered
           ? [
-              ...view.lines,
+              ...kept,
               {
                 key: dedupeKey,
                 speaker: "assistant",
@@ -143,7 +145,7 @@ export function voiceReducer(view: VoiceView, action: VoiceAction): VoiceView {
                 generationId: gen,
               },
             ]
-          : view.lines,
+          : kept,
       };
     }
     default:

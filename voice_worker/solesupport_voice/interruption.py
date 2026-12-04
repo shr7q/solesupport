@@ -10,7 +10,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 
-from app.core.turn_coordinator import CancellationToken
+from app.core.cancellation import CancellationToken
 
 _WS = re.compile(r"\s+")
 
@@ -23,6 +23,7 @@ class Generation:
     token: CancellationToken = field(default_factory=CancellationToken)
     drafted_text: str = ""
     finished: bool = False
+    turn_id: str | None = None  # coordinator turn, once it has started
 
     @property
     def cancelled(self) -> bool:

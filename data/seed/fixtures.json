@@ -1,0 +1,213 @@
+{
+  "fixture_version": "1",
+  "notes": "Synthetic demo data for SoleStreet (fictional). Day offsets are signed calendar days relative to DEMO_BASE_DATE in the store timezone (negative = past). Times of day are store-local. `expected` blocks are hand-written outcomes that tests check against the business rules with condition attestation = true.",
+  "carrier_name": "ParcelPath (synthetic)",
+  "products": [
+    {"id": "PRD-VEL", "sku_prefix": "VEL-CLOUD", "name": "Velocity Runner 2", "color": "Cloud White", "base_price_cents": 12900,
+     "description": "Neutral daily running shoe with a foam midsole.", "sizes": {"9": 4, "10": 6, "10.5": 3, "11": 5}},
+    {"id": "PRD-RDG", "sku_prefix": "RDG-MOSS", "name": "Ridgeline Trail GTX", "color": "Moss", "base_price_cents": 15000,
+     "description": "Waterproof trail runner with a lugged outsole.", "sizes": {"9": 2, "9.5": 0, "10": 3}},
+    {"id": "PRD-MET", "sku_prefix": "MET-CHALK", "name": "Metro Court Classic", "color": "Chalk", "base_price_cents": 11000,
+     "description": "Leather court sneaker for everyday wear.", "sizes": {"8": 5, "9": 5, "10": 4}},
+    {"id": "PRD-SUM", "sku_prefix": "SUM-BARK", "name": "Summit Hiker Mid", "color": "Bark", "base_price_cents": 17500,
+     "description": "Mid-cut hiking boot with ankle support.", "sizes": {"10": 2, "11": 1}},
+    {"id": "PRD-HBR", "sku_prefix": "HBR-NAVY", "name": "Harbor Slip-On", "color": "Navy", "base_price_cents": 6500,
+     "description": "Canvas slip-on. Clearance items are final sale.", "sizes": {"9": 8, "10": 8}},
+    {"id": "PRD-STU", "sku_prefix": "STU-CUSTOM", "name": "Studio Custom Low", "color": "Custom print", "base_price_cents": 14000,
+     "description": "Low-top made to order with a customer-designed print.", "sizes": {"9": 0, "10": 0}},
+    {"id": "PRD-TMP", "sku_prefix": "TMP-VOLT", "name": "Tempo Racer Carbon", "color": "Volt", "base_price_cents": 22000,
+     "description": "Carbon-plated racing shoe.", "sizes": {"9": 1, "10": 2}},
+    {"id": "PRD-DAY", "sku_prefix": "DAY-GRAPH", "name": "Daybreak Walker", "color": "Graphite", "base_price_cents": 9500,
+     "description": "Cushioned walking shoe.", "sizes": {"8": 3, "9": 3, "11": 2}},
+    {"id": "PRD-LIT", "sku_prefix": "LIT-SKY", "name": "Little Strider Kids", "color": "Sky", "base_price_cents": 5500,
+     "description": "Hook-and-loop kids sneaker.", "sizes": {"2": 4, "3": 4}},
+    {"id": "PRD-CST", "sku_prefix": "CST-SAND", "name": "Coastline Sandal", "color": "Sand", "base_price_cents": 6000,
+     "description": "Contoured footbed sandal.", "sizes": {"8": 3, "9": 3}}
+  ],
+  "customers": [
+    {
+      "id": "CUS-001", "demo_key": "alex-gold", "display_name": "Alex Rivera",
+      "scenario": "Gold active. Delivered 45 days ago: eligible, $129 refund, 15 days left. Three identical eligible orders so several demo returns can be made.",
+      "membership": {"id": "MEM-001", "tier": "gold", "subscription_status": "active", "starts": -400},
+      "contract": {"id": "CTR-001", "status": "active", "starts": -400, "ends": null, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-001", "order_number": "SS-10482", "ordered": -52, "delivered": -45, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-001", "sku": "VEL-CLOUD-10", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 12900, "days_remaining": 15}}]},
+        {"id": "ORD-002", "order_number": "SS-10483", "ordered": -52, "delivered": -45, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-002", "sku": "VEL-CLOUD-10", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 12900, "days_remaining": 15}}]},
+        {"id": "ORD-003", "order_number": "SS-10484", "ordered": -52, "delivered": -45, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-003", "sku": "VEL-CLOUD-10", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 12900, "days_remaining": 15}}]}
+      ]
+    },
+    {
+      "id": "CUS-002", "demo_key": "jordan-standard", "display_name": "Jordan Lee",
+      "scenario": "Standard. Delivered 45 days ago: window exceeded. Boundary orders at 30 (eligible) and 31 (not) days.",
+      "membership": {"id": "MEM-002", "tier": "standard", "subscription_status": "active", "starts": -700},
+      "contract": null,
+      "orders": [
+        {"id": "ORD-004", "order_number": "SS-10490", "ordered": -51, "delivered": -45, "status": "delivered", "outbound_shipping_cents": 799,
+         "items": [{"id": "ITM-004", "sku": "MET-CHALK-9", "quantity": 1, "paid_unit_cents": 11000, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "standard", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]},
+        {"id": "ORD-005", "order_number": "SS-10491", "ordered": -36, "delivered": -30, "status": "delivered", "outbound_shipping_cents": 799,
+         "items": [{"id": "ITM-005", "sku": "DAY-GRAPH-9", "quantity": 1, "paid_unit_cents": 9500, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "standard", "expected_refund_cents": 8701, "days_remaining": 0}}]},
+        {"id": "ORD-006", "order_number": "SS-10492", "ordered": -37, "delivered": -31, "status": "delivered", "outbound_shipping_cents": 799,
+         "items": [{"id": "ITM-006", "sku": "DAY-GRAPH-8", "quantity": 1, "paid_unit_cents": 9500, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "standard", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]}
+      ]
+    },
+    {
+      "id": "CUS-003", "demo_key": "morgan-gold-expired", "display_name": "Morgan Patel",
+      "scenario": "Gold subscription but the membership agreement expired: Standard rules apply, 45 days is outside 30, return denied.",
+      "membership": {"id": "MEM-003", "tier": "gold", "subscription_status": "active", "starts": -500},
+      "contract": {"id": "CTR-003", "status": "expired", "starts": -500, "ends": -10, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-007", "order_number": "SS-10500", "ordered": -50, "delivered": -45, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-007", "sku": "VEL-CLOUD-9", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "standard", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]}
+      ]
+    },
+    {
+      "id": "CUS-004", "demo_key": "taylor-elite", "display_name": "Taylor Brooks",
+      "scenario": "Elite active. Delayed shipment with ETA tomorrow. Second order in transit with no ETA (must say unavailable).",
+      "membership": {"id": "MEM-004", "tier": "elite", "subscription_status": "active", "starts": -300},
+      "contract": {"id": "CTR-004", "status": "active", "starts": -300, "ends": 65, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-008", "order_number": "SS-10510", "ordered": -6, "delivered": null, "status": "delayed", "outbound_shipping_cents": 0,
+         "shipment": {"status": "delayed", "eta_start": 1, "eta_end": 1,
+                      "events": [{"day": -5, "status": "shipped", "description": "Package left the SoleStreet warehouse"},
+                                 {"day": -3, "status": "in_transit", "description": "Arrived at regional hub"},
+                                 {"day": -1, "status": "delayed", "description": "Weather delay at regional hub"}]},
+         "items": [{"id": "ITM-008", "sku": "TMP-VOLT-10", "quantity": 1, "paid_unit_cents": 22000, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "elite", "reason_codes": ["NOT_DELIVERED"]}}]},
+        {"id": "ORD-009", "order_number": "SS-10511", "ordered": -3, "delivered": null, "status": "in_transit", "outbound_shipping_cents": 0,
+         "shipment": {"status": "in_transit", "eta_start": null, "eta_end": null,
+                      "events": [{"day": -2, "status": "shipped", "description": "Package left the SoleStreet warehouse"},
+                                 {"day": -1, "status": "in_transit", "description": "In transit"}]},
+         "items": [{"id": "ITM-009", "sku": "LIT-SKY-3", "quantity": 1, "paid_unit_cents": 5500, "unit_tax_cents": 0}]}
+      ]
+    },
+    {
+      "id": "CUS-005", "demo_key": "casey-elite", "display_name": "Casey Morgan",
+      "scenario": "Elite active. Delivered 70 days ago: eligible under Elite 90-day window. Size 9.5 out of stock. Boundary orders at 90 and 91 days.",
+      "membership": {"id": "MEM-005", "tier": "elite", "subscription_status": "active", "starts": -600},
+      "contract": {"id": "CTR-005", "status": "active", "starts": -600, "ends": null, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-010", "order_number": "SS-10520", "ordered": -76, "delivered": -70, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-010", "sku": "RDG-MOSS-9", "quantity": 1, "paid_unit_cents": 15000, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "elite", "expected_refund_cents": 15000, "days_remaining": 20}}]},
+        {"id": "ORD-011", "order_number": "SS-10521", "ordered": -96, "delivered": -90, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-011", "sku": "MET-CHALK-10", "quantity": 1, "paid_unit_cents": 11000, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "elite", "expected_refund_cents": 11000, "days_remaining": 0}}]},
+        {"id": "ORD-012", "order_number": "SS-10522", "ordered": -97, "delivered": -91, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-012", "sku": "CST-SAND-9", "quantity": 1, "paid_unit_cents": 6000, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "elite", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]}
+      ]
+    },
+    {
+      "id": "CUS-006", "demo_key": "sam-standard", "display_name": "Sam Okafor",
+      "scenario": "Standard. Item arrived damaged 10 days ago: manufacturing-defect claim is escalated to a human (90-day Standard coverage).",
+      "membership": {"id": "MEM-006", "tier": "standard", "subscription_status": "active", "starts": -200},
+      "contract": null,
+      "orders": [
+        {"id": "ORD-013", "order_number": "SS-10530", "ordered": -15, "delivered": -10, "status": "delivered", "outbound_shipping_cents": 799,
+         "items": [{"id": "ITM-013", "sku": "SUM-BARK-10", "quantity": 1, "paid_unit_cents": 17500, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "standard", "expected_refund_cents": 16701, "days_remaining": 20, "defect": "escalate"}}]}
+      ]
+    },
+    {
+      "id": "CUS-007", "demo_key": "riley-gold-suspended", "display_name": "Riley Chen",
+      "scenario": "Gold subscription with a suspended agreement: Standard rules and the $7.99 return fee apply. Delivered 20 days ago, eligible.",
+      "membership": {"id": "MEM-007", "tier": "gold", "subscription_status": "active", "starts": -250},
+      "contract": {"id": "CTR-007", "status": "suspended", "starts": -250, "ends": null, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-014", "order_number": "SS-10540", "ordered": -25, "delivered": -20, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-014", "sku": "MET-CHALK-8", "quantity": 1, "paid_unit_cents": 11000, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "standard", "expected_refund_cents": 10201, "days_remaining": 10}}]}
+      ]
+    },
+    {
+      "id": "CUS-008", "demo_key": "quinn-gold", "display_name": "Quinn Alvarez",
+      "scenario": "Gold active. Final-sale item and a customized item, both excluded from ordinary returns.",
+      "membership": {"id": "MEM-008", "tier": "gold", "subscription_status": "active", "starts": -150},
+      "contract": {"id": "CTR-008", "status": "active", "starts": -150, "ends": null, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-015", "order_number": "SS-10550", "ordered": -14, "delivered": -10, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-015", "sku": "HBR-NAVY-9", "quantity": 1, "paid_unit_cents": 3900, "unit_tax_cents": 0, "final_sale": true,
+                    "expected": {"decision": "ineligible", "effective_tier": "gold", "reason_codes": ["FINAL_SALE"]}}]},
+        {"id": "ORD-016", "order_number": "SS-10551", "ordered": -30, "delivered": -12, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-016", "sku": "STU-CUSTOM-10", "quantity": 1, "paid_unit_cents": 14000, "unit_tax_cents": 0, "customized": true,
+                    "expected": {"decision": "ineligible", "effective_tier": "gold", "reason_codes": ["CUSTOMIZED"]}}]}
+      ]
+    },
+    {
+      "id": "CUS-009", "demo_key": "jamie-standard", "display_name": "Jamie Novak",
+      "scenario": "Standard. Carrier shows delivered 2 days ago but the customer never received it: offer a simulated support ticket, no automatic refund.",
+      "membership": {"id": "MEM-009", "tier": "standard", "subscription_status": "active", "starts": -90},
+      "contract": null,
+      "orders": [
+        {"id": "ORD-017", "order_number": "SS-10560", "ordered": -8, "delivered": -2, "status": "delivered", "outbound_shipping_cents": 799,
+         "shipment": {"status": "delivered", "eta_start": -2, "eta_end": -2,
+                      "events": [{"day": -6, "status": "shipped", "description": "Package left the SoleStreet warehouse"},
+                                 {"day": -3, "status": "out_for_delivery", "description": "Out for delivery"},
+                                 {"day": -2, "status": "delivered", "description": "Delivered, left at front door"}]},
+         "items": [{"id": "ITM-017", "sku": "VEL-CLOUD-11", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0}]}
+      ]
+    },
+    {
+      "id": "CUS-010", "demo_key": "drew-gold", "display_name": "Drew Kim",
+      "scenario": "Gold active. Two recent delivered orders: a vague request must be clarified before acting.",
+      "membership": {"id": "MEM-010", "tier": "gold", "subscription_status": "active", "starts": -120},
+      "contract": {"id": "CTR-010", "status": "active", "starts": -120, "ends": null, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-018", "order_number": "SS-10570", "ordered": -9, "delivered": -5, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-018", "sku": "DAY-GRAPH-11", "quantity": 1, "paid_unit_cents": 9500, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 9500, "days_remaining": 55}}]},
+        {"id": "ORD-019", "order_number": "SS-10571", "ordered": -12, "delivered": -8, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-019", "sku": "CST-SAND-8", "quantity": 1, "paid_unit_cents": 6000, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 6000, "days_remaining": 52}}]}
+      ]
+    },
+    {
+      "id": "CUS-011", "demo_key": "avery-gold", "display_name": "Avery Thompson",
+      "scenario": "Gold active boundary fixtures: 60 and 61 days, a discounted line with tax, an item with an open return, an item already returned, and a last-unit SKU.",
+      "membership": {"id": "MEM-011", "tier": "gold", "subscription_status": "active", "starts": -365},
+      "contract": {"id": "CTR-011", "status": "active", "starts": -365, "ends": 200, "terms_version": "MA-2025.1"},
+      "orders": [
+        {"id": "ORD-020", "order_number": "SS-10580", "ordered": -66, "delivered": -60, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-020", "sku": "VEL-CLOUD-10.5", "quantity": 1, "paid_unit_cents": 12900, "unit_tax_cents": 0,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 12900, "days_remaining": 0}}]},
+        {"id": "ORD-021", "order_number": "SS-10581", "ordered": -67, "delivered": -61, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-021", "sku": "MET-CHALK-9", "quantity": 1, "paid_unit_cents": 11000, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "gold", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]},
+        {"id": "ORD-022", "order_number": "SS-10582", "ordered": -16, "delivered": -12, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-022", "sku": "TMP-VOLT-9", "quantity": 1, "paid_unit_cents": 17600, "unit_tax_cents": 1408,
+                    "expected": {"decision": "eligible", "effective_tier": "gold", "expected_refund_cents": 19008, "days_remaining": 48}}]},
+        {"id": "ORD-023", "order_number": "SS-10583", "ordered": -20, "delivered": -15, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-023", "sku": "SUM-BARK-11", "quantity": 1, "paid_unit_cents": 17500, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "gold", "reason_codes": ["ACTION_CONFLICT"]}}]},
+        {"id": "ORD-024", "order_number": "SS-10584", "ordered": -40, "delivered": -35, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-024", "sku": "LIT-SKY-2", "quantity": 1, "paid_unit_cents": 5500, "unit_tax_cents": 0, "returned_qty": 1,
+                    "expected": {"decision": "ineligible", "effective_tier": "gold", "reason_codes": ["ALREADY_RETURNED"]}}]}
+      ],
+      "prior_returns": [
+        {"id": "RTN-SEED-001", "order_item_id": "ITM-023", "status": "awaiting_item", "expected_refund_cents": 17500, "fee_cents": 0, "created": -3},
+        {"id": "RTN-SEED-002", "order_item_id": "ITM-024", "status": "completed", "expected_refund_cents": 5500, "fee_cents": 0, "created": -30}
+      ]
+    },
+    {
+      "id": "CUS-012", "demo_key": "parker-gold-no-contract", "display_name": "Parker Diaz",
+      "scenario": "Gold subscription with no membership agreement on file: premium benefits are not applied (Standard rules).",
+      "membership": {"id": "MEM-012", "tier": "gold", "subscription_status": "active", "starts": -60},
+      "contract": null,
+      "orders": [
+        {"id": "ORD-025", "order_number": "SS-10590", "ordered": -45, "delivered": -40, "status": "delivered", "outbound_shipping_cents": 0,
+         "items": [{"id": "ITM-025", "sku": "RDG-MOSS-10", "quantity": 1, "paid_unit_cents": 15000, "unit_tax_cents": 0,
+                    "expected": {"decision": "ineligible", "effective_tier": "standard", "reason_codes": ["RETURN_WINDOW_EXCEEDED"]}}]}
+      ]
+    }
+  ]
+}

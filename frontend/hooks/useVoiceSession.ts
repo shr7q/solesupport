@@ -10,22 +10,25 @@ export type VoicePhase = "off" | "requesting" | "connected" | "error";
  * The LiveKit room itself is rendered by <LiveKitRoom>, which disconnects and unpublishes
  * the mic track when `connection` becomes null.
  */
-export function useVoiceSession() {
+export function useVoiceSession(sessionToken: string | null) {
   const [phase, setPhase] = useState<VoicePhase>("off");
   const [connection, setConnection] = useState<VoiceTokenResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const sessionId = useRef<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   const start = useCallback(async () => {
+    if (!sessionToken) {
+      setError("Pick a demo customer first.");
+      setPhase("error");
+      return;
+    }
     abort.current?.abort();
     const ctrl = new AbortController();
     abort.current = ctrl;
     setError(null);
     setPhase("requesting");
     try {
-      const conn = await fetchVoiceToken(sessionId.current, ctrl.signal);
-      sessionId.current = conn.session_id;
+      const conn = await fetchVoiceToken(sessionToken, ctrl.signal);
       setConnection(conn);
       setPhase("connected");
     } catch (e) {
@@ -33,7 +36,7 @@ export function useVoiceSession() {
       setError(e instanceof ApiError ? e.body.message : "Could not reach the voice service.");
       setPhase("error");
     }
-  }, []);
+  }, [sessionToken]);
 
   const stop = useCallback((reason?: string) => {
     abort.current?.abort();

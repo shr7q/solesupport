@@ -4,8 +4,11 @@ Run locally:  uv run python -m solesupport_voice.worker dev
 Production:   uv run python -m solesupport_voice.worker start
 
 The agent's LLM node is overridden so every final utterance goes through the shared turn
-coordinator (`app.core.turn_coordinator.run_turn`), the same path chat uses. In phase 1 that
-coordinator is a stub that streams a fixed multi-sentence reply.
+coordinator (`app.core.turn_coordinator.run_turn`), the same LangGraph agent, tools, database
+and grounding gate that chat uses. The worker loads the session named by the room
+(`support-<session id>`) and refuses unknown or expired sessions. Coordinator events are
+forwarded on the data channel (`support.events`) with the generation id attached, so the
+browser's chat transcript and inspector show voice turns too.
 """
 
 from __future__ import annotations
@@ -36,20 +39,46 @@ from livekit.agents import (
     inference,
     llm,
 )
+from livekit.agents.types import FlushSentinel
 from livekit.plugins import cartesia, deepgram, silero
 
 from app.api.voice import session_id_from_room
-from app.config import REPO_ROOT
+from app.config import REPO_ROOT, get_settings
+from app.core import turn_coordinator
 from app.core.events import VOICE_EVENTS_TOPIC, EventEnvelope, EventSequencer, EventType
-from app.core.turn_coordinator import run_turn
+from app.core.turn_coordinator import TurnCoordinator, run_turn
 from solesupport_voice.interruption import GenerationTracker, truncate_to_spoken
 
-load_dotenv(REPO_ROOT / ".env")
+# Tests set SOLESUPPORT_SKIP_DOTENV so a developer's real keys never leak into them.
+if not os.getenv("SOLESUPPORT_SKIP_DOTENV"):
+    load_dotenv(REPO_ROOT / ".env")
 log = logging.getLogger("solesupport.voice")
 
 AGENT_NAME = os.getenv("LIVEKIT_AGENT_NAME", "solesupport-voice")
 MAX_VOICE_SESSION_SECONDS = int(os.getenv("MAX_VOICE_SESSION_SECONDS", "600"))
 MIN_INTERRUPTION_SECONDS = float(os.getenv("VOICE_MIN_INTERRUPTION_SECONDS", "0.3"))
+# Say a short filler line if the verified reply is not ready after this many seconds.
+# Say a short holding line almost as soon as the customer stops talking, while the agent
+# (tools, hybrid retrieval, model, verification) works in parallel. The short delay skips it
+# for replies that are ready at once (e.g. confirming a quote, which needs no model call).
+FILLER_AFTER_SECONDS = float(os.getenv("VOICE_FILLER_AFTER_SECONDS", "0.3"))
+FILLER_LINES = (
+    "Give me a moment while I check that. ",
+    "One second, let me look that up. ",
+    "Let me check that for you. ",
+)
+FILLER_LINE = FILLER_LINES[0]
+
+
+def strip_filler(text: str) -> str:
+    """The holding line is spoken only; it is not part of the answer the transcript keeps."""
+    for line in (*FILLER_LINES, "One moment while I check that. "):
+        if text.startswith(line.strip()):
+            return text[len(line.strip()) :].lstrip()
+    return text
+
+
+GREETING = "Hi, this is SoleStreet support. How can I help you today?"
 
 # Map LiveKit agent states onto the UI state model in section 11.4.
 _STATE_MAP = {
@@ -75,12 +104,20 @@ class EventPublisher:
         payload: dict[str, Any] | None = None,
         *,
         generation_id: str | None = None,
+        turn_id: str | None = None,
     ) -> EventEnvelope:
-        env = self._seq.make(type, payload, generation_id=generation_id)
+        env = self._seq.make(type, payload, generation_id=generation_id, turn_id=turn_id)
+        self._publish(env)
+        return env
+
+    def forward(self, env: EventEnvelope, generation_id: str) -> None:
+        """Relay a coordinator event (its own turn id and seq) tagged with the generation."""
+        self._publish(env.model_copy(update={"generation_id": generation_id}))
+
+    def _publish(self, env: EventEnvelope) -> None:
         task = asyncio.create_task(self._send(env))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
-        return env
 
     async def _send(self, env: EventEnvelope) -> None:
         try:
@@ -116,6 +153,7 @@ class SupportVoiceAgent(Agent):
         self.session_id = session_id
         self.tracker = tracker
         self.events = events
+        self._fillers = 0  # rotates FILLER_LINES so the holding line varies
 
     async def llm_node(
         self,
@@ -130,11 +168,57 @@ class SupportVoiceAgent(Agent):
                 break
 
         gen = self.tracker.begin()
-        self.events.emit("turn.started", {"modality": "voice"}, generation_id=gen.generation_id)
+        if not user_text.strip():
+            # Opening greeting: fixed text, no model call, nothing persisted.
+            gen.drafted_text = GREETING
+            gen.finished = True
+            self.events.emit(
+                "response.completed",
+                {"text": GREETING, "speaker": "assistant", "stream_mode": "verified"},
+                generation_id=gen.generation_id,
+            )
+            yield GREETING
+            return
+
+        async def sink(env: EventEnvelope) -> None:
+            if env.type == "turn.started" and env.turn_id:
+                gen.turn_id = env.turn_id
+            if self.tracker.is_current(gen.generation_id):
+                self.events.forward(env, gen.generation_id)
+
+        queue: asyncio.Queue[str | None] = asyncio.Queue()
+
+        async def produce() -> None:
+            try:
+                async for chunk in run_turn(
+                    self.session_id, user_text, modality="voice", cancel=gen.token, sink=sink
+                ):
+                    await queue.put(chunk)
+            finally:
+                await queue.put(None)
+
+        producer = asyncio.create_task(produce())
         try:
-            async for chunk in run_turn(
-                self.session_id, user_text, modality="voice", cancel=gen.token
-            ):
+            first = True
+            while True:
+                if first:
+                    try:
+                        chunk = await asyncio.wait_for(queue.get(), FILLER_AFTER_SECONDS)
+                    except TimeoutError:
+                        if self.tracker.is_current(gen.generation_id):
+                            line = FILLER_LINES[self._fillers % len(FILLER_LINES)]
+                            self._fillers += 1
+                            gen.drafted_text += line
+                            yield line  # spoken only; the verified reply follows
+                            # End this speech segment so TTS speaks the filler now instead of
+                            # buffering it until the answer's text arrives.
+                            yield FlushSentinel()
+                        chunk = await queue.get()
+                    first = False
+                else:
+                    chunk = await queue.get()
+                if chunk is None:
+                    break
                 if not self.tracker.is_current(gen.generation_id):
                     return  # stale generation: discard late output
                 gen.drafted_text += chunk
@@ -143,6 +227,21 @@ class SupportVoiceAgent(Agent):
         finally:
             if not gen.finished:
                 self.tracker.cancel_active("llm_node_aborted")
+            if not producer.done():
+                producer.cancel()
+
+
+async def _persist_interruption(coord, session_id: str, turn_id: str, delivered: str) -> None:
+    import uuid as _uuid
+
+    try:
+        result = await coord.mark_interrupted(
+            _uuid.UUID(session_id), _uuid.UUID(turn_id), delivered
+        )
+        if result["superseded_actions"]:
+            log.info("interrupted quote superseded: %s", result["superseded_actions"])
+    except Exception:  # noqa: BLE001
+        log.exception("failed to persist interruption")
 
 
 def prewarm(proc: JobProcess) -> None:
@@ -153,16 +252,68 @@ server = AgentServer()
 server.setup_fnc = prewarm
 
 
+_coordinator: TurnCoordinator | None = None
+
+
+async def get_coordinator() -> TurnCoordinator | None:
+    """One coordinator per worker process (shared DB pool), built from the same env as the API.
+    None if the model or database is not configured: the worker then keeps the phase 1 test
+    reply and says so, instead of pretending to be the agent."""
+    global _coordinator
+    if _coordinator is not None:
+        return _coordinator
+    settings = get_settings()
+    if settings.database_url is None:
+        log.error("DATABASE_URL is not set; voice turns cannot reach the agent")
+        return None
+    import asyncpg
+
+    from app.core.errors import AppError
+    from app.core.factory import build_coordinator
+
+    pool = await asyncpg.create_pool(
+        settings.database_url.get_secret_value(), min_size=1, max_size=5, statement_cache_size=0
+    )
+    try:
+        _coordinator = build_coordinator(settings, pool)
+    except AppError as exc:
+        log.error("voice agent not configured: %s", exc.message)
+        await pool.close()
+        return None
+    turn_coordinator.configure(_coordinator)
+    return _coordinator
+
+
+async def load_room_session(session_id: str):
+    """The session a room belongs to, or None if unknown or expired."""
+    import uuid as _uuid
+
+    from app.services.session_service import load_session
+
+    coord = await get_coordinator()
+    if coord is None:
+        return None
+    async with coord.pool.acquire() as conn:
+        rec = await load_session(conn, _uuid.UUID(session_id))
+    if rec is None or rec.expires_at <= coord.clock():
+        return None
+    return rec
+
+
 @server.rtc_session(agent_name=AGENT_NAME)
 async def entrypoint(ctx: JobContext) -> None:
     session_id = session_id_from_room(ctx.room.name)
     if session_id is None:
         log.warning("refusing job for unexpected room name")
         return
-    # Phase 3: load the session from the database here and refuse unknown/expired sessions.
+    coord = await get_coordinator()
+    if coord is not None and await load_room_session(session_id) is None:
+        log.warning("refusing job: session unknown or expired")
+        return
 
     events = EventPublisher(ctx.room, session_id)
     tracker = GenerationTracker()
+    pending_tasks: set[asyncio.Task[None]] = set()
     user_speech_started_at: float | None = None
 
     session = AgentSession(
@@ -213,13 +364,14 @@ async def entrypoint(ctx: JobContext) -> None:
         gen_id = gen.generation_id if gen else None
         heard = item.text_content or ""
         if item.interrupted:
-            delivered = truncate_to_spoken(gen.drafted_text if gen else "", heard)
+            delivered = strip_filler(truncate_to_spoken(gen.drafted_text if gen else "", heard))
             tracker.cancel_active("barge_in")
             latency_ms = (
                 round((time.monotonic() - user_speech_started_at) * 1000)
                 if user_speech_started_at
                 else None
             )
+            turn_id = gen.turn_id if gen else None
             events.emit(
                 "voice.interrupted",
                 {
@@ -229,10 +381,17 @@ async def entrypoint(ctx: JobContext) -> None:
                     "speech_to_stop_ms": latency_ms,
                 },
                 generation_id=gen_id,
+                turn_id=turn_id,
             )
             log.info("barge-in: delivered %d chars, ~%s ms", len(delivered), latency_ms)
-            # Phase 3: persist assistant message with status=interrupted and `delivered` only.
-        else:
+            if coord is not None and turn_id:
+                task = asyncio.create_task(
+                    _persist_interruption(coord, session_id, turn_id, delivered)
+                )
+                pending_tasks.add(task)
+                task.add_done_callback(pending_tasks.discard)
+        elif coord is None and gen is not None and gen.turn_id is None and heard:
+            # Stub mode (agent not configured): no coordinator events exist for this reply.
             events.emit(
                 "response.completed",
                 {"text": heard, "speaker": "assistant", "finish_reason": "stop"},

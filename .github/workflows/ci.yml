@@ -32,6 +32,7 @@ jobs:
       - run: uv sync --all-packages --locked --python 3.12
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - run: make check-data
       - run: uv run pytest -q
 
   frontend:

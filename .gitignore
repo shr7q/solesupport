@@ -24,3 +24,6 @@ frontend/next-env.d.ts
 *.log
 recordings/
 .DS_Store
+
+# Local graphify knowledge-graph output (contains absolute local paths)
+graphify-out/

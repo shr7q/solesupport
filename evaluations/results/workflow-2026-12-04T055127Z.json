@@ -1,0 +1,35 @@
+{
+  "planner_model": "claude-sonnet-5-5",
+  "verifier_model": "claude-haiku-5-5",
+  "cases": [
+    {
+      "id": "ship-no-eta",
+      "category": "shipping",
+      "profile": "taylor-elite",
+      "status": "pass",
+      "cost_usd": 0.002429,
+      "turns": [
+        {
+          "user": "When will order SS-10511 arrive?",
+          "reply": "Order SS-10511 is in transit with ParcelPath. The carrier hasn't given a delivery estimate, so I can't tell you an arrival date. - Dec 2: The package left the SoleStreet warehouse.\n- Dec 3: The carrier marked it \"In transit.\" This is the latest update. If it still hasn't arrived after a few more days, I can create a support ticket for you.",
+          "outcome": "answered",
+          "tools": [
+            "track_shipment"
+          ],
+          "citations": [],
+          "cost_usd": 0.002429,
+          "ms": 3610,
+          "failures": []
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "ran": 1,
+    "passed": 1,
+    "skipped": 0,
+    "cost_usd": 0.0024
+  },
+  "run_at": "2026-12-04T055127Z",
+  "dataset_sha": "3cbd2b4e0b3ec9c9"
+}

@@ -5,6 +5,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
 COPY backend/ backend/
+COPY data/ data/
 COPY voice_worker/pyproject.toml voice_worker/pyproject.toml
 RUN mkdir -p voice_worker/solesupport_voice && touch voice_worker/solesupport_voice/__init__.py \
  && uv sync --locked --no-dev --package solesupport-backend

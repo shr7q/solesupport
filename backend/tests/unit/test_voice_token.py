@@ -1,14 +1,29 @@
 import base64
 import json
 import uuid
+from datetime import UTC, datetime, timedelta
 
+from app.api.deps import current_session
 from app.api.voice import room_name_for, session_id_from_room
+from app.services.session_service import SessionRecord
 
 LK = {
     "livekit_url": "wss://example.livekit.cloud",
     "livekit_api_key": "APIkey123",
     "livekit_api_secret": "s" * 40,
 }
+
+
+def _session(sid: str) -> SessionRecord:
+    now = datetime.now(UTC)
+    return SessionRecord(uuid.UUID(sid), "CUS-001", "Alex Rivera", None, None, 0, None, now,
+                         now + timedelta(hours=1))  # fmt: skip
+
+
+def _authed(make_client, sid: str, **settings):
+    client = make_client(**settings)
+    client.app.dependency_overrides[current_session] = lambda: _session(sid)
+    return client
 
 
 def _claims(token: str) -> dict:
@@ -19,7 +34,7 @@ def _claims(token: str) -> dict:
 
 def test_token_is_scoped_to_one_session_room(make_client):
     sid = str(uuid.uuid4())
-    r = make_client(**LK).post("/api/v1/voice/token", json={"session_id": sid})
+    r = _authed(make_client, sid, **LK).post("/api/v1/voice/token")
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["room"] == f"support-{sid}"
@@ -32,20 +47,22 @@ def test_token_is_scoped_to_one_session_room(make_client):
     assert claims["roomConfig"]["agents"][0]["agentName"] == "solesupport-voice"
 
 
-def test_token_generates_session_when_absent(make_client):
-    r = make_client(**LK).post("/api/v1/voice/token", json={})
+def test_token_requires_a_session(make_client):
+    r = make_client(**LK).post("/api/v1/voice/token")
+    assert r.status_code == 401
+    assert r.json()["error"]["code"] == "auth_required"
+
+
+def test_client_cannot_choose_the_room(make_client):
+    sid = str(uuid.uuid4())
+    other = str(uuid.uuid4())
+    r = _authed(make_client, sid, **LK).post("/api/v1/voice/token", json={"session_id": other})
     assert r.status_code == 200
-    assert session_id_from_room(r.json()["room"]) == r.json()["session_id"]
-
-
-def test_token_rejects_non_uuid_session(make_client):
-    r = make_client(**LK).post("/api/v1/voice/token", json={"session_id": "../other-room"})
-    assert r.status_code == 422
-    assert r.json()["error"]["code"] == "invalid_request"
+    assert r.json()["room"] == f"support-{sid}"  # body is ignored; room comes from the session
 
 
 def test_token_unavailable_without_livekit_config(make_client):
-    r = make_client().post("/api/v1/voice/token", json={})
+    r = _authed(make_client, str(uuid.uuid4())).post("/api/v1/voice/token")
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "voice_not_configured"
 
