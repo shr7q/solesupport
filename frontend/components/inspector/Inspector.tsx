@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Activity, X } from "@/components/ui/icons";
 import { sessionTotals, type ChatMessage } from "@/lib/chat";
 import type { EventEnvelope } from "@/lib/events";
 import { fmtCost, fmtMs, groundings, llmCalls, retrievals, spans } from "@/lib/inspector";
@@ -41,41 +42,53 @@ export function Inspector({
   const ev = turnId ? events[turnId] ?? [] : [];
 
   return (
-    // Hidden, not unmounted, when closed: tab and turn selection survive toggling.
+    // Slid out of view (inert), not unmounted, when closed: tab and turn selection survive toggling.
     <aside
       aria-label="Observability inspector"
-      hidden={!open}
-      className="fixed inset-0 z-30 flex flex-col overflow-hidden border-line bg-surface lg:static lg:inset-auto lg:z-auto lg:w-[440px] lg:shrink-0 lg:rounded-2xl lg:border"
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-line bg-surface/95 shadow-[-24px_0_60px_-30px_rgba(15,18,34,0.35)] backdrop-blur-xl transition-transform duration-300 ease-out sm:w-[480px] ${
+        open ? "translate-x-0" : "translate-x-full"
+      }`}
     >
-      <header className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div>
-          <h2 className="text-sm font-semibold">Inspector</h2>
-          <p className="text-xs text-muted">Real events recorded for this session</p>
+      <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-linear-to-br from-accent to-accent2 text-on-accent">
+            <Activity size={18} />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold">Inspector</h2>
+            <p className="text-xs text-muted">Real events recorded for this session</p>
+          </div>
         </div>
-        <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-sm hover:bg-subtle" aria-label="Close inspector">
-          ✕
+        <button type="button" onClick={onClose} className="btn-ghost inline-flex size-8 items-center justify-center rounded-lg" aria-label="Close inspector">
+          <X size={16} />
         </button>
       </header>
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line px-2">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`whitespace-nowrap px-3 py-2 text-sm ${tab === t ? "border-b-2 border-accent font-medium" : "text-muted"}`}
-          >
-            {t}
-          </button>
-        ))}
+      <div className="px-5 pb-3">
+        <div role="tablist" className="scroll-soft flex gap-1 overflow-x-auto rounded-xl bg-subtle p-1">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                tab === t ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-muted hover:text-ink"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
       {tab !== "Failures" && tab !== "Metrics" && turns.length > 0 && (
-        <label className="flex items-center gap-2 border-b border-line px-4 py-2 text-xs text-muted">
+        <label className="flex items-center gap-2 border-y border-line px-5 py-2 text-xs text-muted">
           Turn
           <select
             value={turnId ?? ""}
             onChange={(e) => setPicked(e.target.value)}
-            className="min-w-0 flex-1 rounded-md border border-line bg-paper px-2 py-1 text-ink"
+            className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 py-1.5 text-ink"
           >
             {turns.map((t) => (
               <option key={t.id} value={t.id}>
@@ -85,7 +98,7 @@ export function Inspector({
           </select>
         </label>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
+      <div className="scroll-soft min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm">
         {tab === "Trace" && <TraceTab events={ev} />}
         {tab === "Prompts" && <PromptsTab events={ev} />}
         {tab === "Retrieval" && <RetrievalTab events={ev} />}
@@ -105,7 +118,7 @@ function TraceTab({ events }: { events: EventEnvelope[] }) {
   const g = groundings(events);
   if (!events.length) return <Empty />;
   const total = Math.max(1, ...sp.map((s) => s.startMs + s.durationMs));
-  const color = { llm: "bg-indigo-400", tool: "bg-accent", verify: "bg-amber-400", turn: "bg-line" } as const;
+  const color = { llm: "bg-accent2", tool: "bg-accent", verify: "bg-amber-400", turn: "bg-line" } as const;
   return (
     <div className="space-y-4">
       <ol className="space-y-1.5" aria-label="Waterfall">
@@ -133,7 +146,7 @@ function TraceTab({ events }: { events: EventEnvelope[] }) {
           <ul className="space-y-1 text-xs">
             {g.map((x, i) => (
               <li key={i}>
-                <span className={x.verdict === "supported" ? "text-accent" : "text-danger"}>{x.verdict}</span> ·{" "}
+                <span className={x.verdict === "supported" ? "font-medium text-success" : "font-medium text-danger"}>{x.verdict}</span> ·{" "}
                 {x.reason_code} · next: {x.next} · {x.stream_mode} delivery
                 {x.verification_ms !== undefined && ` · ${fmtMs(x.verification_ms)}`}
                 {x.failed_checks.length > 0 && <span className="text-muted"> · {x.failed_checks.join("; ")}</span>}
@@ -162,7 +175,7 @@ function PromptsTab({ events }: { events: EventEnvelope[] }) {
   return (
     <ol className="space-y-3">
       {calls.map((c, i) => (
-        <li key={i} className="rounded-lg border border-line p-3">
+        <li key={i} className="rounded-xl border border-line bg-surface p-3">
           <p className="text-xs font-semibold">
             {c.purpose} · {c.provider} · {c.model}
           </p>
@@ -295,9 +308,9 @@ function MetricsTab({ messages }: { messages: ChatMessage[] }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-subtle p-2">
+    <div className="rounded-xl bg-subtle p-3">
       <dt className="text-[11px] text-muted">{label}</dt>
-      <dd className="text-sm font-medium tabular-nums">{value}</dd>
+      <dd className="mt-0.5 text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

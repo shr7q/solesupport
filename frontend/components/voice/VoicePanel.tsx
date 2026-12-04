@@ -12,6 +12,7 @@ import {
 } from "@livekit/components-react";
 import type { LocalAudioTrack } from "livekit-client";
 import { useEffect, useReducer, useState } from "react";
+import { Mic, Spinner } from "@/components/ui/icons";
 import { useVoiceSession } from "@/hooks/useVoiceSession";
 import {
   initialVoiceView,
@@ -57,47 +58,49 @@ export function VoicePanel({
   const active = voice.phase === "connected" && voice.connection;
 
   return (
-    <section
-      aria-label="Voice conversation"
-      className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
-    >
-      <header className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold">Voice</h2>
-          <p className="text-sm text-muted">
-            Talk to SoleStreet support. You can interrupt any time. Same session as the chat.
-          </p>
+    <section aria-label="Voice conversation" className="glass rounded-2xl p-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+            <Mic size={18} />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold">Voice</h2>
+            <p className="text-xs text-muted">Same session as chat</p>
+          </div>
         </div>
         <StatusPill state={active ? view.state : voice.phase === "requesting" ? "connecting" : "off"} />
       </header>
 
-      {!consented && (
-        <div className="mt-5 rounded-xl bg-subtle p-4 text-sm">
-          <p>
-            Voice sends your microphone audio to third-party speech providers (Deepgram for
-            transcription, Cartesia for speech) through LiveKit. Nothing is recorded, and this demo
-            only uses made-up customer data.
-          </p>
-          <button
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-paper"
-            onClick={() => setConsented(true)}
-          >
-            I understand
-          </button>
-        </div>
-      )}
-
-      {consented && !active && (
-        <div className="mt-5 flex items-center gap-3">
-          <button
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            onClick={begin}
-            disabled={voice.phase === "requesting" || !sessionToken}
-          >
-            {voice.phase === "requesting" ? "Starting…" : "Start voice"}
-          </button>
+      {!active && (
+        <div className="mt-5 flex flex-col items-center text-center">
+          <Orb state={voice.phase === "requesting" ? "connecting" : "off"} />
+          {!consented ? (
+            <>
+              <p className="mt-5 text-xs leading-relaxed text-muted">
+                Voice sends your microphone audio to third-party speech providers (Deepgram for
+                transcription, Cartesia for speech) through LiveKit. Nothing is recorded, and this
+                demo only uses made-up customer data.
+              </p>
+              <button className="btn-ghost mt-3 rounded-xl px-4 py-2 text-sm font-medium" onClick={() => setConsented(true)}>
+                I understand
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="mt-5 text-xs text-muted">Talk to SoleStreet support. You can interrupt at any time.</p>
+              <button
+                className="btn-primary mt-3 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium"
+                onClick={begin}
+                disabled={voice.phase === "requesting" || !sessionToken}
+              >
+                {voice.phase === "requesting" ? <Spinner /> : <Mic size={16} />}
+                {voice.phase === "requesting" ? "Starting…" : "Start voice"}
+              </button>
+            </>
+          )}
           {voice.error && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
               {voice.error} You can keep using chat.
             </p>
           )}
@@ -158,31 +161,26 @@ function ActiveVoice({
   }, [hasAgent, onStop]);
 
   return (
-    <div className="mt-5 space-y-5">
-      <StartAudio label="Click to enable audio playback" className="rounded-lg bg-subtle px-3 py-2 text-sm" />
-      <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-muted">Agent audio</p>
-          <BarVisualizer
-            state={agentState}
-            track={audioTrack}
-            barCount={9}
-            className="voice-bars flex h-16 items-center justify-center gap-1.5"
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <MicMeter level={micLevel} />
-          <button
-            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-subtle"
-            onClick={() => onStop()}
-          >
-            Stop voice
-          </button>
-        </div>
+    <div className="mt-5 space-y-4">
+      <StartAudio label="Click to enable audio playback" className="w-full rounded-xl bg-subtle px-3 py-2 text-sm" />
+      <div className="flex flex-col items-center">
+        <Orb state={view.state} />
+        <BarVisualizer
+          state={agentState}
+          track={audioTrack}
+          barCount={9}
+          className="voice-bars mt-4 flex h-12 items-center justify-center gap-1.5"
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <MicMeter level={micLevel} />
+        <button className="btn-ghost rounded-xl px-4 py-2 text-sm font-medium" onClick={() => onStop()}>
+          Stop voice
+        </button>
       </div>
 
       {view.lastInterruptMs !== null && (
-        <p className="text-xs text-muted">
+        <p className="rounded-lg bg-subtle px-3 py-2 text-[11px] text-muted">
           Interruptions: {view.interruptions}. Last: about {view.lastInterruptMs} ms from your
           speech to the agent stopping (measured on the server).
         </p>
@@ -197,34 +195,60 @@ function MicMeter({ level }: { level: number }) {
   const pct = Math.min(100, Math.round(level * 300));
   return (
     <div className="flex items-center gap-2" aria-label="Microphone level">
-      <span className="text-xs text-muted">Mic</span>
-      <div className="h-2 w-20 overflow-hidden rounded-full bg-subtle">
-        <div className="h-full bg-accent transition-[width] duration-75" style={{ width: `${pct}%` }} />
+      <Mic size={14} className="text-muted" />
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-subtle">
+        <div className="h-full rounded-full bg-linear-to-r from-accent to-accent2 transition-[width] duration-75" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
 }
 
-function Transcript({ view }: { view: VoiceView }) {
+/** Animated status orb: rings while listening or speaking, a slow breathe while thinking. */
+function Orb({ state }: { state: VoiceState }) {
+  const live = state === "listening" || state === "speaking";
   return (
-    <ol className="space-y-2 text-sm" aria-label="Voice transcript">
+    <div className="relative flex size-28 items-center justify-center" data-state={state}>
+      {live && (
+        <>
+          <span className="absolute inset-2 rounded-full bg-accent/30 animate-pulse-ring" />
+          <span className="absolute inset-2 rounded-full bg-accent2/25 animate-pulse-ring [animation-delay:0.8s]" />
+        </>
+      )}
+      <span
+        className={`relative size-20 rounded-full bg-linear-to-br shadow-[0_12px_40px_-8px_var(--accent)] ${
+          state === "off"
+            ? "from-slate-300 to-slate-400 opacity-70 dark:from-slate-600 dark:to-slate-700"
+            : state === "error"
+              ? "from-rose-400 to-red-500"
+              : "from-accent via-[#c99a63] to-accent2"
+        } ${state === "thinking" || state === "connecting" ? "animate-breathe" : ""} ${state === "speaking" ? "scale-105" : ""} transition-transform`}
+      >
+        <span className="absolute inset-2 rounded-full bg-white/15 blur-[2px]" />
+        <span className="absolute left-4 top-3 size-5 rounded-full bg-white/50 blur-md" />
+      </span>
+    </div>
+  );
+}
+
+function Transcript({ view }: { view: VoiceView }) {
+  if (!view.lines.length && !view.partial) return null;
+  return (
+    <ol className="scroll-soft mt-4 max-h-56 space-y-2 overflow-y-auto border-t border-line pt-4 text-sm" aria-label="Voice transcript">
       {view.lines.map((l) => (
         <li key={l.key} className={l.speaker === "user" ? "text-right" : ""}>
           <span
-            className={`inline-block max-w-[85%] rounded-xl px-3 py-2 ${
-              l.speaker === "user" ? "bg-ink text-paper" : "bg-subtle"
+            className={`inline-block max-w-[90%] rounded-2xl px-3 py-1.5 text-left text-[13px] ${
+              l.speaker === "user" ? "bg-linear-to-br from-accent to-accent2 text-on-accent" : "bg-subtle"
             }`}
           >
             {l.text}
-            {l.status === "interrupted" && (
-              <span className="ml-2 text-xs text-muted">(interrupted)</span>
-            )}
+            {l.status === "interrupted" && <span className="ml-2 text-[11px] opacity-70">(interrupted)</span>}
           </span>
         </li>
       ))}
       {view.partial && (
         <li className="text-right">
-          <span className="inline-block max-w-[85%] rounded-xl border border-dashed border-line px-3 py-2 text-muted">
+          <span className="inline-block max-w-[90%] rounded-2xl border border-dashed border-line px-3 py-1.5 text-[13px] text-muted">
             {view.partial}
           </span>
         </li>
@@ -233,14 +257,24 @@ function Transcript({ view }: { view: VoiceView }) {
   );
 }
 
+const PILL: Partial<Record<VoiceState, string>> = {
+  listening: "bg-success/10 text-success",
+  speaking: "bg-accent/10 text-accent",
+  thinking: "bg-accent2/10 text-accent2",
+  connecting: "bg-warn/10 text-warn",
+  interrupted: "bg-warn/10 text-warn",
+  error: "bg-danger/10 text-danger",
+};
+
 function StatusPill({ state }: { state: VoiceState }) {
   return (
     <span
       role="status"
       aria-live="polite"
       data-state={state}
-      className="rounded-full border border-line px-3 py-1 text-xs font-medium"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${PILL[state] ?? "bg-subtle text-muted"}`}
     >
+      <span className={`size-1.5 rounded-full bg-current ${state === "listening" || state === "speaking" ? "animate-pulse" : ""}`} />
       {STATE_LABEL[state] ?? state}
     </span>
   );

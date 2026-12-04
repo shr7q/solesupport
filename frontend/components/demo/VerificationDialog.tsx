@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Lock, Spinner } from "@/components/ui/icons";
 import { ApiError } from "@/lib/api";
 
 /**
@@ -38,47 +39,66 @@ export function VerificationDialog({
   };
 
   return (
-    <section aria-labelledby="verify-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 id="verify-title" className="text-lg font-semibold">
-        Verify you are {name}
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        Policy questions work without verifying. Orders, membership details and returns need it.
-      </p>
-      {code && (
-        <div className="mt-4 rounded-xl border border-dashed border-accent/60 bg-subtle p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent">Demo verification code</p>
-          <p className="mt-1 font-mono text-2xl tracking-[0.3em]" aria-label={`Code ${code.split("").join(" ")}`}>
-            {code}
+    <section aria-labelledby="verify-title" className="glass animate-fade-up rounded-2xl p-5">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+          <Lock size={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="verify-title" className="text-base font-semibold">
+            Verify it&apos;s you, {name.split(" ")[0]}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">
+            Policy questions work without verifying. Orders, membership details and returns need it.
           </p>
-          {label && <p className="mt-1 text-xs text-muted">{label}</p>}
         </div>
-      )}
-      <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-2">
-        <label className="flex flex-col text-sm">
-          <span className="mb-1 text-muted">Enter the code</span>
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={12}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            className="w-40 rounded-lg border border-line bg-paper px-3 py-2 font-mono tracking-widest"
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={busy || value.trim().length < 4}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        >
-          {busy ? "Checking…" : "Verify"}
-        </button>
-        <button type="button" onClick={onSkip} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-subtle">
-          Not now
-        </button>
-      </form>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
+        {code && (
+          <div className="rounded-xl border border-dashed border-accent/50 bg-accent/5 px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">Demo verification code</p>
+            <p className="mt-1.5 flex gap-1.5" aria-label={`Code ${code.split("").join(" ")}`}>
+              {code.split("").map((d, i) => (
+                <span
+                  key={i}
+                  className="inline-flex h-9 w-7 items-center justify-center rounded-lg bg-surface font-mono text-lg font-semibold shadow-sm ring-1 ring-line"
+                >
+                  {d}
+                </span>
+              ))}
+            </p>
+            {label && <p className="mt-1.5 text-[11px] text-muted">{label}</p>}
+          </div>
+        )}
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col text-sm">
+            <span className="mb-1 text-xs font-medium text-muted">Enter the code</span>
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={12}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder="••••••"
+              className="h-11 w-44 rounded-xl border border-line bg-surface px-3 font-mono text-lg tracking-[0.3em] outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={busy || value.trim().length < 4}
+            className="btn-primary inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium"
+          >
+            {busy && <Spinner />}
+            {busy ? "Checking…" : "Verify"}
+          </button>
+          <button type="button" onClick={onSkip} className="h-11 rounded-xl px-3 text-sm text-muted hover:bg-subtle">
+            Not now
+          </button>
+        </form>
+      </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}

@@ -1,3 +1,4 @@
+import { Check, Spinner, X } from "@/components/ui/icons";
 import type { ToolStep } from "@/lib/chat";
 
 const LABEL: Record<string, string> = {
@@ -16,26 +17,33 @@ const LABEL: Record<string, string> = {
 export function ToolTimeline({ steps }: { steps: ToolStep[] }) {
   if (!steps.length) return null;
   return (
-    <ol className="mb-2 space-y-1" aria-label="Steps">
+    <ol className="mb-2 flex flex-wrap gap-1.5" aria-label="Steps">
       {steps.map((s, i) => (
-        <li key={`${s.callId}-${i}`} className="flex items-center gap-2 text-xs text-muted">
-          <span
-            aria-hidden
-            className={`inline-block size-2 shrink-0 rounded-full ${
-              s.status === "running" ? "animate-pulse bg-accent" : s.status === "ok" ? "bg-accent/60" : "bg-danger"
-            }`}
-          />
+        <li
+          key={`${s.callId}-${i}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] ${
+            s.status === "failed"
+              ? "border-danger/30 bg-danger/5 text-danger"
+              : s.status === "running"
+                ? "border-accent/30 bg-accent/5 text-accent"
+                : "border-line bg-surface text-muted"
+          }`}
+        >
+          {s.status === "running" ? (
+            <Spinner size={12} />
+          ) : s.status === "ok" ? (
+            <Check size={12} className="text-success" strokeWidth={2.4} />
+          ) : (
+            <X size={12} strokeWidth={2.4} />
+          )}
           <span>
             {LABEL[s.tool] ?? s.tool}
-            {s.status === "running" && "…"}
             {s.status === "failed" && (
-              <span className="text-danger"> · {s.code === "AUTH_REQUIRED" ? "verification needed" : (s.code ?? "failed").toLowerCase().replaceAll("_", " ")}</span>
+              <> · {s.code === "AUTH_REQUIRED" ? "verification needed" : (s.code ?? "failed").toLowerCase().replaceAll("_", " ")}</>
             )}
-            {s.status === "ok" && s.code && s.code !== "OK" && (
-              <span> · {s.code.toLowerCase().replaceAll("_", " ")}</span>
-            )}
+            {s.status === "ok" && s.code && s.code !== "OK" && <> · {s.code.toLowerCase().replaceAll("_", " ")}</>}
           </span>
-          {s.latencyMs !== undefined && <span className="tabular-nums">{Math.round(s.latencyMs)} ms</span>}
+          {s.latencyMs !== undefined && <span className="tabular-nums opacity-70">{Math.round(s.latencyMs)} ms</span>}
         </li>
       ))}
     </ol>
