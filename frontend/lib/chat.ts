@@ -200,8 +200,11 @@ function applyToMessage(m: ChatMessage, ev: EventEnvelope): ChatMessage {
     }
     case "retry.scheduled":
     case "fallback":
-    case "error":
-      return { ...m, notices: [...m.notices, NOTICE[ev.type](p)] };
+    case "error": {
+      // A turn can call the model more than once; say the same thing once.
+      const note = NOTICE[ev.type](p);
+      return m.notices.includes(note) ? m : { ...m, notices: [...m.notices, note] };
+    }
     case "response.delta":
       return {
         ...m,
