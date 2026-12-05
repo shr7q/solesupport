@@ -28,6 +28,7 @@ from livekit.agents import (
     AgentSession,
     AgentStateChangedEvent,
     ChatContext,
+    CloseEvent,
     ConversationItemAddedEvent,
     FunctionTool,
     JobContext,
@@ -342,6 +343,14 @@ async def entrypoint(ctx: JobContext) -> None:
             "interruption": {"enabled": True, "min_duration": MIN_INTERRUPTION_SECONDS},
         },
     )
+
+    @session.on("close")
+    def _on_close(ev: CloseEvent) -> None:
+        # The session closes when the customer leaves (or on an error). End the job too, so the
+        # agent leaves the room: a stale agent keeps the room open, and LiveKit only dispatches
+        # a new agent when the room is created, so the next "Start voice" would never get one.
+        log.info("voice session closed (%s); leaving the room", ev.reason)
+        ctx.shutdown(reason=f"session closed: {ev.reason}")
 
     @session.on("agent_state_changed")
     def _on_state(ev: AgentStateChangedEvent) -> None:
