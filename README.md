@@ -12,7 +12,7 @@ are synthetic, and no real money moves.
 |---|---|
 | **Live app** | https://solesupport-three.vercel.app |
 | **Repository** | https://github.com/shr7q/solesupport |
-| **Video walkthrough** | _added at submission_ |
+| **Video walkthrough** | https://www.loom.com/share/faa426800c274449bd90591bb8ece3f5 |
 
 <p align="center">
   <a href="docs/media/solesupport-launch.mp4"><img src="docs/media/solesupport-launch.gif" alt="SoleSupport AI in 21 seconds: refusing a prompt injection, a verified policy answer, a confirmed return, and live voice" width="100%"></a>
