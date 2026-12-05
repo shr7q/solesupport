@@ -27,3 +27,6 @@ recordings/
 
 # Local graphify knowledge-graph output (contains absolute local paths)
 graphify-out/
+
+# /brag video build (final assets are copied to docs/media)
+brag-output*/

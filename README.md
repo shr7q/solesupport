@@ -14,7 +14,11 @@ are synthetic, and no real money moves.
 | **Repository** | https://github.com/shr7q/solesupport |
 | **Video walkthrough** | _added at submission_ |
 
-![Landing page with the demo customer picker](docs/images/landing.jpg)
+<p align="center">
+  <a href="docs/media/solesupport-launch.mp4"><img src="docs/media/solesupport-launch.gif" alt="SoleSupport AI in 21 seconds: refusing a prompt injection, a verified policy answer, a confirmed return, and live voice" width="100%"></a>
+  <br />
+  <sub>SoleSupport AI in 21 seconds. Click for the full-quality MP4 with sound.</sub>
+</p>
 
 ---
 
@@ -392,6 +396,8 @@ shown as "unavailable", never guessed.
 ---
 
 ## 10. Try it: demo customers
+
+![Landing page with the demo customer picker](docs/images/landing.jpg)
 
 1. Open https://solesupport-three.vercel.app and pick a customer.
 2. A **clearly labelled demo verification code** appears on screen. Type it into the code
