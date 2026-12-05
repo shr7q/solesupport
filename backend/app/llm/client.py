@@ -74,9 +74,14 @@ class LLMClient:
         observer: Observer | None = None,
         on_delta: Callable[[str], Awaitable[None]] | None = None,
         on_reset: Callable[[str], Awaitable[None]] | None = None,
+        simulate_primary_failure: bool = False,
     ) -> LLMResponse:
         """With `on_delta`, models that support streaming forward text deltas live. If an
-        attempt fails after emitting text, `on_reset` is called so the UI drops that text."""
+        attempt fails after emitting text, `on_reset` is called so the UI drops that text.
+
+        `simulate_primary_failure` (demo failure injection) fails every attempt on the first
+        model in the chain without contacting the provider, so the real retry and fallback path
+        runs. It never touches the shared circuit breakers, which protect every visitor."""
         chain = (
             [self.primary_fast, self.fallback_fast]
             if purpose == "verifier"
@@ -84,16 +89,33 @@ class LLMClient:
         )
         attempts: list[dict] = []
         last: LLMError | None = None
+        simulated = False
         for idx, model in enumerate(m for m in chain if m is not None):
             if idx > 0 and observer:
+                reason = "simulated_outage" if simulated else (last.kind if last else "unknown")
                 await observer(
                     "fallback",
-                    {
-                        "to_provider": model.provider,
-                        "to_model": model.model,
-                        "reason": last.kind if last else "unknown",
-                    },
+                    {"to_provider": model.provider, "to_model": model.model, "reason": reason},
                 )
+            if idx == 0 and simulate_primary_failure:
+                simulated = True
+                last = LLMError("server", "simulated outage", provider=model.provider)
+                for attempt in range(1, self.max_attempts + 1):
+                    attempts.append(self._attempt(model, "error", "simulated_outage", 0.0))
+                    if attempt < self.max_attempts:
+                        delay = self.backoff_s * 2 ** (attempt - 1)
+                        if observer:
+                            await observer(
+                                "retry.scheduled",
+                                {
+                                    "provider": model.provider,
+                                    "attempt": attempt + 1,
+                                    "delay_ms": round(delay * 1000),
+                                    "reason": "simulated_outage",
+                                },
+                            )
+                        await self._sleep(delay)
+                continue
             breaker = self.breaker(f"{model.provider}:{model.model}")
             if not breaker.allow():
                 attempts.append(self._attempt(model, "skipped", "circuit_open", 0.0))

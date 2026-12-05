@@ -301,3 +301,28 @@ def test_prompts_and_tools_never_contain_real_demo_ids():
     text = BASE + VOICE + _json.dumps([(t.description, t.input_schema) for t in TOOL_SPECS])
     found = set(_re.findall(r"SS-\d{5}|ITM-\d{3}", text)) & real
     assert not found, found
+
+
+async def test_simulated_primary_outage_uses_real_fallback_path_without_tripping_breaker():
+    """Demo failure injection: the primary is never contacted, the backup answers, and the
+    shared breaker stays closed so other visitors keep the primary model."""
+    p = ScriptedChatModel([reply("primary")], provider="anthropic")
+    f = ScriptedChatModel([reply("from backup")], provider="anthropic")
+    c = client(p, f, breaker_threshold=1)
+    events = []
+
+    async def obs(kind, payload):
+        events.append((kind, payload.get("reason")))
+
+    r = await c.complete(
+        system="s", messages=MSGS, tools=[], observer=obs, simulate_primary_failure=True
+    )
+    assert r.text == "from backup" and p.requests == []
+    assert [(a["outcome"], a["error"]) for a in r.attempts] == [
+        ("error", "simulated_outage"),
+        ("error", "simulated_outage"),
+        ("ok", None),
+    ]
+    assert events == [("retry.scheduled", "simulated_outage"), ("fallback", "simulated_outage")]
+    assert c.breaker("anthropic:scripted").state == "closed"
+    assert (await c.complete(system="s", messages=MSGS, tools=[])).text == "primary"

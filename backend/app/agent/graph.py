@@ -221,6 +221,7 @@ def build_graph(ctx: TurnContext):
                 observer=observer,
                 on_delta=on_delta if raw_ok else None,
                 on_reset=on_reset,
+                simulate_primary_failure="llm_primary_unavailable" in ctx.faults,
             )
         except LLMUnavailableError as exc:
             await ctx.emit(

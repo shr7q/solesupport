@@ -76,9 +76,11 @@ export type ChatAction =
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const MAX_SEEN = 2000;
 
+const why = (p: Record<string, unknown>) => str(p.reason).replaceAll("_", " ");
+
 const NOTICE: Record<string, (p: Record<string, unknown>) => string> = {
-  "retry.scheduled": (p) => `Retrying ${str(p.provider)} after ${str(p.reason)} (attempt ${p.attempt}).`,
-  fallback: (p) => `Switched to backup model (${str(p.to_provider)}) after ${str(p.reason)}.`,
+  "retry.scheduled": (p) => `Retrying ${str(p.provider)} after ${why(p)} (attempt ${p.attempt}).`,
+  fallback: (p) => `Switched to backup model (${str(p.to_model) || str(p.to_provider)}) after ${why(p)}.`,
   error: (p) => `${str(p.code) || "Error"}${p.reason ? `: ${str(p.reason)}` : ""}`,
 };
 

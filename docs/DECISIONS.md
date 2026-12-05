@@ -306,3 +306,12 @@ transcript and the chat transcript and inspector.
 - Trade-off: each warm process holds about 120 MB more, in exchange for no multi-second stalls
   during calls. Measured peak during a call: 1023 MB of 1 GB; concurrent calls need more memory.
 
+## D40. Simulated primary-model outage (phase 7)
+- The Failures tab gains "Main model (planner) is unavailable" (`llm_primary_unavailable`),
+  so the retry and fallback path can be shown live, as the spec's walkthrough plan asks.
+- The planner's first model fails every attempt without contacting the provider; the real
+  retry (`retry.scheduled`) and `fallback` events and the attempt list are produced by the same
+  client code a real outage uses, labelled `simulated_outage`.
+- Simulated failures never update the circuit breakers: those are shared by every visitor, so a
+  demo must not block the primary model for anyone else. Verifier calls are not affected.
+

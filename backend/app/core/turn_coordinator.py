@@ -36,7 +36,8 @@ from app.services.session_service import SessionRecord, load_session, recent_mes
 
 Modality = Literal["chat", "voice"]
 EventSink = Callable[[EventEnvelope], Awaitable[None]]
-FAULTS = frozenset({"contract_lookup", "policy_retrieval"})
+# Demo failure injection: two tool outages and a primary-model outage (planner falls back).
+FAULTS = frozenset({"contract_lookup", "policy_retrieval", "llm_primary_unavailable"})
 
 __all__ = ["CancellationToken", "TurnCoordinator", "TurnResult", "run_turn", "STUB_REPLY"]
 

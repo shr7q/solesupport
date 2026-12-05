@@ -12,6 +12,7 @@ type Tab = (typeof TABS)[number];
 export const FAILURES = [
   { id: "contract_lookup", label: "Membership agreement lookup fails" },
   { id: "policy_retrieval", label: "Policy search is unavailable" },
+  { id: "llm_primary_unavailable", label: "Main model (planner) is unavailable" },
 ] as const;
 
 export function Inspector({
@@ -185,7 +186,7 @@ function PromptsTab({ events }: { events: EventEnvelope[] }) {
           </p>
           {c.attempts.length > 1 && (
             <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-              Attempts: {c.attempts.map((a) => `${a.provider} ${a.outcome}${a.error ? ` (${a.error})` : ""}`).join(" → ")}
+              Attempts: {c.attempts.map((a) => `${a.model} ${a.outcome}${a.error ? ` (${a.error.replaceAll("_", " ")})` : ""}`).join(" → ")}
             </p>
           )}
           {c.request && (

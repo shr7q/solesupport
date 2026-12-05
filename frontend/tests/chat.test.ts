@@ -85,6 +85,16 @@ describe("chatReducer", () => {
     ]);
   });
 
+  it("names the backup model and labels a simulated outage", () => {
+    const s = run(ev("turn.started"),
+      ev("retry.scheduled", { provider: "anthropic", reason: "simulated_outage", attempt: 2 }),
+      ev("fallback", { to_provider: "anthropic", to_model: "claude-sonnet-5-5", reason: "simulated_outage" }));
+    expect(s.messages[0].notices).toEqual([
+      "Retrying anthropic after simulated outage (attempt 2).",
+      "Switched to backup model (claude-sonnet-5-5) after simulated outage.",
+    ]);
+  });
+
   it("restores a session and rebuilds tool steps from recorded traces", () => {
     const s = chatReducer(initialChat, {
       kind: "restore",

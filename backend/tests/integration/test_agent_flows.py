@@ -466,3 +466,14 @@ async def test_chat_without_model_config_is_503(schema_dsn, make_session, make_c
             "/api/v1/chat", json={"message": "hi"}, headers={"authorization": f"Bearer {token}"}
         )
         assert r.status_code == 503 and r.json()["error"]["code"] == "llm_not_configured"
+
+
+async def test_injected_primary_model_outage_falls_back_for_that_turn_only(agent, make_session):
+    sess, _ = await make_session("alex-gold")
+    coord, planner, _ = agent([reply("Primary here.")], fallback=[reply("Backup here.")])
+    r = await coord.handle_turn(sess, "hi", faults=frozenset({"llm_primary_unavailable"}))
+    assert r.text == "Backup here." and planner.requests == []
+    kinds = [e["type"] for e in r.events]
+    assert "retry.scheduled" in kinds and "fallback" in kinds
+    # The next turn without the switch uses the primary model again.
+    assert (await coord.handle_turn(sess, "hi again")).text == "Primary here."
