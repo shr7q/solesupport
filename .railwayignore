@@ -1,0 +1,9 @@
+# Never upload local secrets or build junk with `railway up`.
+.env
+.env.*
+!.env.example
+.venv
+node_modules
+frontend
+graphify-out
+.git

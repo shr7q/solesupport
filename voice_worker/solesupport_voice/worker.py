@@ -246,9 +246,19 @@ async def _persist_interruption(coord, session_id: str, turn_id: str, delivered:
 
 def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = silero.VAD.load()
+    # Import the agent stack while the process is idle, not when a call arrives: on a small
+    # container this import blocked the job's event loop for seconds.
+    import app.agent.graph  # noqa: F401
+    import app.core.factory  # noqa: F401
+    import app.llm.anthropic_model  # noqa: F401  (provider SDKs are imported lazily otherwise)
+    import app.llm.openai_model  # noqa: F401
 
 
-server = AgentServer()
+# Spare job processes kept warm. The library default in production is one per detected CPU,
+# which on a shared host (Railway reports 20) exhausts a 1 GB memory limit and stalls calls.
+IDLE_PROCESSES = int(os.getenv("VOICE_IDLE_PROCESSES", "1"))
+
+server = AgentServer(num_idle_processes=IDLE_PROCESSES)
 server.setup_fnc = prewarm
 
 

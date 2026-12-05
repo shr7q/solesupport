@@ -297,3 +297,12 @@ transcript and the chat transcript and inspector.
   `<db>_eval` database, reseeded before every case, with a `--max-usd` cost guard. Checks are
   deterministic: outcome, tools, quote amount, receipts, tickets, citations, text patterns.
   A unit test cross-checks every expected refund and eligibility against the seed fixtures.
+
+## D39. Voice worker keeps one warm process and preloads the agent (phase 7)
+- LiveKit Agents' production default keeps one idle job process per detected CPU. On Railway
+  (20 reported vCPUs, 1 GB memory) this filled memory and the worker restarted mid-call.
+- `VOICE_IDLE_PROCESSES` (default 1) sets the warm pool explicitly. The prewarm step imports
+  the agent stack and model SDKs so a call never pays that import on its event loop.
+- Trade-off: each warm process holds about 120 MB more, in exchange for no multi-second stalls
+  during calls. Measured peak during a call: 1023 MB of 1 GB; concurrent calls need more memory.
+

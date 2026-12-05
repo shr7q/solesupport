@@ -66,7 +66,7 @@ export function Composer({
             }
           }}
           placeholder={disabled ? "Pick a demo customer to start" : "Ask about an order, a return or a policy…"}
-          className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm outline-none [field-sizing:content] placeholder:text-muted/70 disabled:opacity-60"
+          className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm outline-none focus-visible:outline-none [field-sizing:content] placeholder:text-muted/70 disabled:opacity-60"
         />
         {busy ? (
           <button
